@@ -91,6 +91,8 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
 .view.hide{display:none}
 #rf{display:inline-flex;align-items:center;gap:6px}
 .act{max-width:280px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35}
+.nav:disabled{opacity:.35;cursor:default}.nav:disabled:hover{background:none}
+.rk[data-ar]{cursor:pointer;padding:5px 7px;border-radius:8px}.rk[data-ar]:hover{background:#12203a}
 </style></head><body>
 <div id="up">
  <div class="upc">
@@ -112,6 +114,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
  <button class="nav" data-nav="part"><i>&#9881;</i>Total Part</button>
  <button class="nav" data-nav="area"><i>&#9776;</i>Area Teratas</button>
  <button class="nav" id="navUp"><i>&#8679;</i>Upload Data</button>
+ <button class="nav" id="navBack" disabled><i>&#8592;</i>Kembali</button>
  <div class="cov"><div><span>Cakupan Kunjungan</span><b id="covp">0%</b></div><div class="track"><i id="covb" style="width:0"></i></div></div>
 </aside>
 <section>
@@ -138,7 +141,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
   </div>
   </div>
   <div class="view hide" id="v-area" data-v="area">
-   <div class="grid3" id="areaGrid"></div>
+   <div class="card"><div class="slc" style="margin-bottom:10px"><span class="lb">KATEGORI</span><div class="seg" id="sArea"></div></div><div class="rank" id="rank" style="max-height:480px;overflow:auto;padding-right:6px"></div></div>
   </div>
   <div class="view hide" id="v-list" data-v="list">
    <div class="card"><h3><span id="tTitle">Daftar TID</span></h3>
@@ -169,6 +172,10 @@ function prep(){VIS=new Map();LOCM=new Map();const dl=DATA.LOC||{};for(const k i
   for(const [w,f,e,sv,st,inc,p,ar,bb,,,ac] of DATA.SMASH){let a=VIS.get(w);if(!a)VIS.set(w,a=[]);a.push({f,e,sv,inc,p:p||[],bb:bb||[],ac:ac||''})}
   VIS.forEach(a=>a.sort((x,y)=>y.f.localeCompare(x.f)))}
 let R={},LOCM=new Map();
+function enrich(o){
+    const v=VIS.get(o.tid)||[]; o.v=v; {const lc=LOCM.get(o.tid);o.lok=lc?lc[0]:'';o.reg=lc?lc[1]:''} o.vc=v.length; o.lf=v.length?v[0].f:''; o.eng=v.length?(v[0].e||'(tidak tercatat)'):''; o.lp=v.length?v[0].p:[]; o.lb=v.length?v[0].bb:[]; o.la=v.length?v[0].ac:'';
+    const a=o.lf?o.ev.filter(d=>d&&(d.length>10?d>o.lf:d>o.lf.slice(0,10))).sort():[]; o.aft=a.length; o.ad=a.length?a[a.length-1]:'';
+}
 function calc(key){
   const all=S.week==='Semua Week',g=new Map();
   for(const r of DATA[key]){ if(all?!WEEKS.includes(r[1]):r[1]!==S.week)continue; if(S.month!=='ALL'&&String(parseInt((r[5]||'').slice(5,7)))!==S.month)continue;
@@ -176,8 +183,7 @@ function calc(key){
     o.n++; if(r[2]==='Pending'){o.pend++;o.ev.push(r[5])} }
   const L=[];
   for(const o of g.values()){ if(o.n<4)continue;
-    const v=VIS.get(o.tid)||[]; o.v=v; {const lc=LOCM.get(o.tid);o.lok=lc?lc[0]:'';o.reg=lc?lc[1]:''} o.vc=v.length; o.lf=v.length?v[0].f:''; o.eng=v.length?(v[0].e||'(tidak tercatat)'):''; o.lp=v.length?v[0].p:[]; o.lb=v.length?v[0].bb:[]; o.la=v.length?v[0].ac:'';
-    const a=o.lf?o.ev.filter(d=>d&&(d.length>10?d>o.lf:d>o.lf.slice(0,10))).sort():[]; o.aft=a.length; o.ad=a.length?a[a.length-1]:'';
+    enrich(o);
     L.push(o)}
   return {total:L.filter(o=>o.pend>0||o.vc>0),belum:L.filter(o=>o.pend>0&&!o.vc),sudah:L.filter(o=>o.vc>0),ulang:L.filter(o=>o.vc>0&&o.aft>=MIN_ULANG)};
 }
@@ -200,14 +206,14 @@ function render(){
   R={};CATS.forEach(([k])=>R[k]=calc(k));
   seg('#sMonth',[['ALL','Semua Bulan'],...MONTHS.map((m,i)=>[String(i+1),m])],S.month,'month');
   seg('#sWeek',[['Semua Week','Semua Week'],...WEEKS.map(w=>[w,w])],S.week,'week');
-  seg('#sSt',STS,S.st,'st'); seg('#sCat',[['ALL','Semua'],...CATS],S.cat,'cat');
+  seg('#sArea',CATS,S.acat,'acat');seg('#sSt',STS,S.st,'st'); seg('#sCat',[['ALL','Semua'],...CATS],S.cat,'cat');
   IDX=new Map();CATS.forEach(([c])=>['total','sudah'].forEach(s=>R[c][s].forEach(o=>IDX.set(o.cat+'|'+o.tid,o))));
   $('#kpis').innerHTML=STS.map(([k,l])=>`<div class="kpi ${S.st===k?'on':''}" data-kpi="${k}"><div class="t">${l}</div><div class="n">${cnt(k,'ALL')}</div><div class="s">${CATS.map(([c,n],i)=>`<span class="tag ${['g','b',''][i]}" data-pop="${k}|${c}">${n} ${R[c][k].length}</span>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.nav[data-nav]').forEach(b=>b.classList.toggle('on',(S.view==='part'||S.view==='area')?b.dataset.nav===S.view:b.dataset.nav===S.st));
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('hide',el.dataset.v!==S.view));
   const be=cnt('belum','ALL'),su=cnt('sudah','ALL'),cv=be+su?Math.round(su/(be+su)*100):0;
   $('#covp').textContent=cv+'%';$('#covb').style.width=cv+'%';
-  chart();donut();ulang();parts();area();table();
+  chart();donut();ulang();parts();area();table();updateBack();
 }
 function chart(){
   const ser=['total','belum','sudah','ulang'],mx=Math.max(1,...CATS.flatMap(([k])=>ser.map(s=>R[k][s].length)));
@@ -238,8 +244,23 @@ function areaTop(key){
   return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
 }
 function area(){
-  $('#areaGrid').innerHTML=CATS.map(([k,n])=>{const rows=areaTop(k),mx=rows.length?rows[0][1].n:1;
-    return `<div class="card"><h3><span style="color:${CCOL[k]}">${n}</span></h3><div class="rank" style="max-height:340px;overflow:auto;padding-right:6px">`+(rows.map(([a,e],i)=>`<div class="rk"><em>${i+1}</em><div>${esc(a)} <span class="srcnote">&middot; ${e.t.size} TID</span><div class="bar"><i style="width:${e.n/mx*100}%;background:${CCOL[k]}"></i></div></div><b>${e.n}x</b></div>`).join('')||'<div class="empty">Tidak ada data</div>')+'</div></div>'}).join('');
+  const k=S.acat,rows=areaTop(k),mx=rows.length?rows[0][1].n:1;
+  $('#rank').innerHTML=rows.map(([a,e],i)=>`<div class="rk" data-ar="${esc(a)}" title="Klik untuk melihat daftar TID"><em>${i+1}</em><div>${esc(a)} <span class="srcnote">&middot; ${e.t.size} TID</span><div class="bar"><i style="width:${e.n/mx*100}%;background:${CCOL[k]}"></i></div></div><b>${e.n}x</b></div>`).join('')||'<div class="empty">Tidak ada data</div>';
+}
+function areaRows(key,area){
+  const all=S.week==='Semua Week',g=new Map();
+  for(const r of DATA[key]){ if(all?!WEEKS.includes(r[1]):r[1]!==S.week)continue; if(S.month!=='ALL'&&String(parseInt((r[5]||'').slice(5,7)))!==S.month)continue;
+    if(r[3]!==area)continue;
+    let o=g.get(r[0]);if(!o){o={cat:key,tid:r[0],area:r[3],n:0,pend:0,ev:[]};g.set(r[0],o)}
+    o.n++;if(r[2]==='Pending'){o.pend++;o.ev.push(r[5])}}
+  const L=[...g.values()];L.forEach(enrich);return L.sort((a,b)=>b.n-a.n||a.tid.localeCompare(b.tid));
+}
+function showArea(cat,area){
+  const rows=areaRows(cat,area);rows.forEach(o=>IDX.set(o.cat+'|'+o.tid,o));
+  POP={rows,name:`TID_${CN[cat].replace(/\s/g,'_')}_${area.replace(/\s/g,'_')}.csv`};
+  $('#popT').textContent=`${area} | ${CN[cat]} | ${S.month==='ALL'?'Semua Bulan':MONTHS[S.month-1]} | ${S.week} | ${rows.length} TID`;
+  $('#popB').innerHTML=`<table>${tbl(rows,COLS,false,2000)}</table>`;
+  $('#pop').classList.remove('hide');updateBack();
 }
 let PA=new Map();
 function partsAgg(){
@@ -280,11 +301,20 @@ function showPop(st,cat){
   $('#popB').innerHTML=`<table>${tbl(rows,COLS,st==='ulang',2000)}</table>`;
   $('#pop').classList.remove('hide');
 }
-const closePop=()=>$('#pop').classList.add('hide');
+const closePop=()=>{$('#pop').classList.add('hide');updateBack()};
+const HIST=[],popOpen=()=>!$('#pop').classList.contains('hide');
+function updateBack(){const b=$('#navBack');if(b)b.disabled=!(popOpen()||HIST.length)}
+function goBack(){
+  if(popOpen()){closePop();return}
+  const s=HIST.pop();if(!s){updateBack();return}
+  S.view=s.view;S.st=s.st;S.cat=s.cat;S.acat=s.acat;render();
+  if(S.view==='home')window.scrollTo({top:0,behavior:'smooth'});else $('#v-'+S.view).scrollIntoView({behavior:'smooth',block:'start'});
+}
 function dl(rows,name){const t=v=>String(v).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&rarr;/g,'->');
   const out=[COLS.map(c=>c[0]),...rows.map(o=>COLS.map(c=>t(c[1](o))))];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n')],{type:'text/csv'}));a.download=name;a.click()}
 document.addEventListener('click',e=>{
+  const ar=e.target.closest('[data-ar]');if(ar&&!e.target.closest('#pop')){showArea(S.acat,ar.dataset.ar);return}
   const p=e.target.closest('[data-pop]');if(p){const[s,c]=p.dataset.pop.split('|');showPop(s,c);return}
   const kp=e.target.closest('[data-kpi]');if(kp){showPop(kp.dataset.kpi,'ALL');return}
   if(e.target.closest('#popX')||e.target===$('#pop')){closePop();return}
@@ -297,11 +327,15 @@ document.addEventListener('click',e=>{
       pr.insertAdjacentHTML('afterend',`<tr class="dt"><td colspan="5"><div class="vis"><b>Part diganti:</b> ${f(o.pn)}</div><div class="vis"><b>Baby part:</b> ${f(o.bn)}</div></td></tr>`)}}return}
   const b=e.target.closest('[data-g]');if(b){S[b.dataset.g]=b.dataset.v;render();return}
   const n=e.target.closest('[data-nav]');if(!n)return;const v=n.dataset.nav;
+  const snap={view:S.view,st:S.st,cat:S.cat,acat:S.acat};
   if(['total','belum','sudah','ulang'].includes(v))S.st=v;
-  S.view={total:'list',belum:'list',sudah:'list',ulang:'ulang',part:'part',area:'area'}[v];render();
+  S.view={total:'list',belum:'list',sudah:'list',ulang:'ulang',part:'part',area:'area'}[v];
+  if(snap.view!==S.view||snap.st!==S.st){HIST.push(snap);if(HIST.length>30)HIST.shift()}
+  render();
   $('#v-'+S.view).scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+$('#navBack').onclick=goBack;
 $('#popCsv').onclick=()=>POP&&dl(POP.rows,POP.name);
 $('#q').oninput=e=>{S.q=e.target.value;table()};
 $('#csv').onclick=()=>dl(ROWS,`TID_${S.st}_${S.week.replace(/\s/g,'_')}.csv`);
@@ -368,6 +402,6 @@ function load(file){
   fr.readAsArrayBuffer(file);
 }
 const setToday=()=>{$('#today').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});};setToday();
-$('#rf').onclick=()=>{S.view='home';S.st='total';S.cat='ALL';S.acat='ER';S.month=defMonth();S.week=defWeek();S.q='';$('#q').value='';closePop();setToday();render();window.scrollTo({top:0,behavior:'smooth'})};
+$('#rf').onclick=()=>{HIST.length=0;S.view='home';S.st='total';S.cat='ALL';S.acat='ER';S.month=defMonth();S.week=defWeek();S.q='';$('#q').value='';closePop();setToday();render();window.scrollTo({top:0,behavior:'smooth'})};
 prep();S.month=defMonth();S.week=defWeek();render();
 </script></body></html>
