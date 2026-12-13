@@ -106,6 +106,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
 .smbtn.g{background:var(--gold);color:#1b1608;border-color:var(--gold)}.smbtn.g:hover{background:#e2c18e}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(760px,92vw);z-index:40;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:11px 16px;font-size:12.5px;line-height:1.45;box-shadow:0 12px 40px rgba(0,0,0,.55);cursor:pointer}
 .tidl{color:var(--gold);border-bottom:1px dashed var(--gold);cursor:pointer}.tidl:hover{color:#fff}
+.fl{display:block;margin-top:12px;font-size:11px;color:var(--mu);letter-spacing:.3px}.fl input,.fl textarea{display:block;width:100%;margin-top:4px;background:#0d1729;border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:9px 12px;font:inherit;font-size:13px}.fl textarea{resize:vertical;min-height:70px;line-height:1.45}.fl input:focus,.fl textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
 .sgd{min-width:110px;cursor:pointer;white-space:nowrap}.sgc{min-width:150px;max-width:300px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sgadd{color:var(--gold);font-size:11.5px}.sgt{white-space:pre-wrap}
 .sgbox{width:min(580px,100%);background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}.sgbox h3{margin:0 0 4px;font-size:16px}
 .sgbox textarea{width:100%;margin-top:12px;background:#0d1729;border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:10px 12px;font:inherit;font-size:13px;line-height:1.45;resize:vertical;min-height:110px}.sgbox textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
@@ -120,6 +121,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
 @media(max-width:1000px){.sm4,.sm4.b{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.sm4,.sm4.b{grid-template-columns:1fr}}
 #rf{display:inline-flex;align-items:center;gap:6px}
+.actf{min-width:340px;max-width:460px;white-space:pre-wrap;line-height:1.4}
 .act{max-width:280px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35}
 .nav:disabled{opacity:.35;cursor:default}.nav:disabled:hover{background:none}
 .rk[data-ar]{cursor:pointer;padding:5px 7px;border-radius:8px}.rk[data-ar]:hover{background:#12203a}
@@ -142,6 +144,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
  <button class="nav" data-nav="ulang"><i>&#8635;</i>Pending Berulang</button>
  <button class="nav" data-nav="part"><i>&#9881;</i>Total Part</button>
  <button class="nav" data-nav="area"><i>&#9776;</i>Area Teratas</button>
+ <button class="nav" data-nav="report"><i>&#9636;</i>Report</button>
  <button class="nav" data-nav="smash"><i>&#9670;</i>Smash</button>
  <button class="nav" data-nav="parsing"><i>&#9776;</i>Parsing</button>
  <button class="nav" id="navUp"><i>&#8679;</i>Upload Data</button>
@@ -175,6 +178,13 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
   </div>
   <div class="view hide" id="v-area" data-v="area">
    <div class="card"><div class="slc" style="margin-bottom:10px"><span class="lb">KATEGORI</span><div class="seg" id="sArea"></div></div><div class="rank" id="rank" style="max-height:480px;overflow:auto;padding-right:6px"></div></div>
+  </div>
+  <div class="view hide" id="v-report" data-v="report">
+   <div class="sec">REPORT &middot; HASIL KUNJUNGAN DARI TOTAL TID</div>
+   <div class="slc"><span class="lb">BULAN</span><div class="seg" id="sRM"></div></div>
+   <div class="slc"><span class="lb">KATEGORI</span><div class="seg" id="sRc"></div></div>
+   <div class="slc"><span class="lb">WEEK</span><div class="seg" id="sRw"></div></div>
+   <div class="card"><h3><span id="rpT">Report</span><span style="display:flex;gap:10px;align-items:center"><small id="rpN"></small><button class="pill" id="rpX">Unduh Excel</button></span></h3><div class="sc" style="max-height:620px"><table id="rpTb"></table></div></div>
   </div>
   <div class="view hide" id="v-smash" data-v="smash">
    <div class="sec">SMASH &middot; RIWAYAT KUNJUNGAN PER TID</div>
@@ -225,6 +235,13 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
   </div>
  </main>
 </section></div>
+<div id="rpm" class="pop hide" style="z-index:20"><div class="sgbox"><h3 id="rpmT"></h3><div class="srcnote" id="rpmI"></div>
+<label class="fl">Tindak Lanjut<input id="rpmTl" list="dlTl" autocomplete="off" placeholder="Contoh: SM (Soft Maintenance)"></label>
+<label class="fl">Kategori<input id="rpmKt" list="dlKt" autocomplete="off" placeholder="Contoh: Software"></label>
+<label class="fl">Nama Part<input id="rpmNp" autocomplete="off" placeholder="Part yang dicek / tidak diganti"></label>
+<label class="fl">Alasan Tidak Ganti Part<textarea id="rpmAs" rows="3" placeholder="Tulis alasan part tidak diganti..."></textarea></label>
+<datalist id="dlTl"><option value="SM (Soft Maintenance)"><option value="PM Cleaning all module"><option value="Pending"><option value="Replace"></datalist><datalist id="dlKt"><option value="Hardware"><option value="Software"></datalist>
+<div class="sgf"><span class="srcnote" id="rpmS"></span><div><button class="pill" id="rpmD">Hapus</button><button class="pill" id="rpmC">Batal</button><button class="pill gold" id="rpmOk">Simpan</button></div></div></div></div>
 <div id="sgm" class="pop hide" style="z-index:20"><div class="sgbox"><h3 id="sgT"></h3><div class="srcnote" id="sgI"></div><textarea id="sgX" placeholder="Tulis suggest / rencana tindak lanjut untuk TID ini..."></textarea><div class="sgf"><span class="srcnote" id="sgS"></span><div><button class="pill" id="sgD">Hapus</button><button class="pill" id="sgC">Batal</button><button class="pill gold" id="sgOk">Simpan</button></div></div></div></div>
 <div id="toast" class="msg" style="display:none"></div>
 <div id="pop" class="pop hide"><div class="popc"><div class="poph"><h3 id="popT"></h3><div style="display:flex;gap:8px"><button class="pill" id="popCsv">Unduh Excel</button><button class="pill gold" id="popX">Tutup &#10005;</button></div></div><div class="sc" id="popB"></div></div></div>
@@ -239,7 +256,7 @@ const CCOL={ER:'#d6b27a',SETOR:'#3b82f6',TARIK:'#34d399'};
 const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const STS=[['total','Total TID'],['belum','Belum Dikunjungi'],['sudah','Sudah Dikunjungi'],['ulang','Pending Berulang']];
 const SC={total:'#d6b27a',belum:'#3b82f6',sudah:'#34d399',ulang:'#f87171'};
-const S={sm:'',ps:'',pcat:'SETOR',view:'home',week:'Semua Week',month:'ALL',st:'total',cat:'ALL',acat:'ER',q:''};
+const S={sm:'',ps:'',pcat:'SETOR',rcat:'ER',rwk:'Week 2',view:'home',week:'Semua Week',month:'ALL',st:'total',cat:'ALL',acat:'ER',q:''};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtD=d=>{const m=(d||'').match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/);return m?`${m[3]}/${m[2]}/${m[1]}${m[4]?' '+m[4]:''}`:d||''};
 const seg=(el,items,cur,g)=>{$(el).innerHTML=items.map(([v,l])=>`<button data-g="${g}" data-v="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')};
@@ -255,9 +272,9 @@ function enrich(o){
     const v=VIS.get(o.tid)||[]; o.v=v; {const lc=LOCM.get(o.tid);o.lok=lc?lc[0]:'';o.reg=lc?lc[1]:''} o.vc=v.length; o.lf=v.length?v[0].f:''; o.eng=v.length?(v[0].e||'(tidak tercatat)'):''; o.lp=v.length?v[0].p:[]; o.lb=v.length?v[0].bb:[]; o.la=v.length?v[0].ac:'';
     const a=o.lf?o.ev.filter(d=>d&&(d.length>10?d>o.lf:d>o.lf.slice(0,10))).sort():[]; o.aft=a.length; o.ad=a.length?a[a.length-1]:'';
 }
-function calc(key){
-  const all=S.week==='Semua Week',g=new Map();
-  for(const r of DATA[key]){ if(all?!WEEKS.includes(r[1]):r[1]!==S.week)continue; if(S.month!=='ALL'&&String(parseInt((r[5]||'').slice(5,7)))!==S.month)continue;
+function calc(key,wk,mo){
+  wk=wk||S.week;mo=mo||S.month;const all=wk==='Semua Week',g=new Map();
+  for(const r of DATA[key]){ if(all?!WEEKS.includes(r[1]):r[1]!==wk)continue; if(mo!=='ALL'&&String(parseInt((r[5]||'').slice(5,7)))!==mo)continue;
     let o=g.get(r[0]); if(!o){o={cat:key,tid:r[0],area:r[3],n:0,pend:0,ev:[]};g.set(r[0],o)}
     acc(o,r) }
   const L=[];
@@ -267,7 +284,7 @@ function calc(key){
   return {total:L.filter(o=>o.pend>0||o.vc>0),belum:L.filter(o=>o.pend>0&&!o.vc),sudah:L.filter(o=>o.vc>0),ulang:L.filter(o=>o.vc>0&&o.aft>=MIN_ULANG)};
 }
 const cnt=(st,k)=>k==='ALL'?CATS.reduce((a,[c])=>a+R[c][st].length,0):R[k][st].length;
-const acc=(o,r)=>{o.n++;if(r[2]==='Pending'){o.pend++;o.ev.push(r[5])}if(r[5]&&(!o.dt||r[5]>o.dt))o.dt=r[5];if(!o.zn&&r[6])o.zn=r[6];(o.evs||(o.evs=[])).push(r[5])};
+const acc=(o,r)=>{o.n++;if(r[2]==='Pending'){o.pend++;o.ev.push(r[5])}if(r[5]&&(!o.dt||r[5]>o.dt)){o.dt=r[5];o.ls=r[2]}if(!o.zn&&r[6])o.zn=r[6];(o.evs||(o.evs=[])).push(r[5])};
 const pick=(st,k)=>k==='ALL'?CATS.flatMap(([c])=>R[c][st]):R[k][st];
 const actCell=o=>o.la?`<div class="act" title="${esc(o.la)}">${esc(o.la)}</div>`:'<span class="srcnote">-</span>';
 const dash=v=>v?esc(v):'<span class="srcnote">-</span>';
@@ -290,12 +307,12 @@ function render(){
   seg('#sArea',CATS,S.acat,'acat');seg('#sSt',STS,S.st,'st'); seg('#sCat',[['ALL','Semua'],...CATS],S.cat,'cat');
   IDX=new Map();CATS.forEach(([c])=>['total','sudah'].forEach(s=>R[c][s].forEach(o=>IDX.set(o.cat+'|'+o.tid,o))));
   $('#kpis').innerHTML=STS.map(([k,l])=>`<div class="kpi ${S.st===k?'on':''}" data-kpi="${k}"><div class="t">${l}</div><div class="n">${cnt(k,'ALL')}</div><div class="s">${CATS.map(([c,n],i)=>`<span class="tag ${['g','b',''][i]}" data-pop="${k}|${c}">${n} ${R[c][k].length}</span>`).join('')}</div></div>`).join('');
-  document.querySelectorAll('.nav[data-nav]').forEach(b=>b.classList.toggle('on',(S.view==='part'||S.view==='area'||S.view==='smash'||S.view==='parsing')?b.dataset.nav===S.view:b.dataset.nav===S.st));
+  document.querySelectorAll('.nav[data-nav]').forEach(b=>b.classList.toggle('on',(S.view==='part'||S.view==='area'||S.view==='smash'||S.view==='parsing'||S.view==='report')?b.dataset.nav===S.view:b.dataset.nav===S.st));
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('hide',el.dataset.v!==S.view));
   const be=cnt('belum','ALL'),su=cnt('sudah','ALL'),cv=be+su?Math.round(su/(be+su)*100):0;
   $('#covp').textContent=cv+'%';$('#covb').style.width=cv+'%';
-  $('#homeTop').classList.toggle('hide',S.view==='smash'||S.view==='parsing');$('#crumb').textContent=S.view==='smash'?'Smash':S.view==='parsing'?'Parsing':'Dashboard';
-  chart();donut();ulang();parts();area();table();smash();prs();updateBack();
+  $('#homeTop').classList.toggle('hide',['smash','parsing','report'].includes(S.view));$('#crumb').textContent={smash:'Smash',parsing:'Parsing',report:'Report'}[S.view]||'Dashboard';
+  chart();donut();ulang();parts();area();table();smash();prs();report();updateBack();
 }
 function chart(){
   const ser=['total','belum','sudah','ulang'],mx=Math.max(1,...CATS.flatMap(([k])=>ser.map(s=>R[k][s].length)));
@@ -419,18 +436,18 @@ const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65
 function xlsxBlob(head,body,numCols,sheet){
   const n=head.length,W=head.map((hd,j)=>{let m=String(hd).length+2;for(const r of body){const t=String(r[j]==null?'':r[j]);const ln=Math.max(...t.split('\n').map(x=>x.length),0);if(ln+2>m)m=ln+2;}return Math.min(Math.max(m,9),60)});
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-  let rows=`<row r="1" ht="26" customHeight="1">${head.map((v,j)=>`<c r="${colL(j)}1" s="1" t="inlineStr"><is><t>${xe(v)}</t></is></c>`).join('')}</row>`;
-  body.forEach((r,i)=>{const band=i%2?1:0;rows+=`<row r="${i+2}">`+r.map((v,j)=>{const ref=colL(j)+(i+2);
+  let rows=`<row r="1" ht="32" customHeight="1">${head.map((v,j)=>`<c r="${colL(j)}1" s="1" t="inlineStr"><is><t>${xe(v)}</t></is></c>`).join('')}</row>`;
+  body.forEach((r,i)=>{const band=0;rows+=`<row r="${i+2}">`+r.map((v,j)=>{const ref=colL(j)+(i+2);
     if(numCols.has(j)&&v!==''&&!isNaN(v))return `<c r="${ref}" s="${band?5:4}"><v>${+v}</v></c>`;
     return `<c r="${ref}" s="${band?3:2}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`}).join('')+'</row>'});
   const last=colL(n-1)+(body.length+1);
-  const sheetX=X+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
-  const styles=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F4F9"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC5CEDC"/></left><right style="thin"><color rgb="FFC5CEDC"/></right><top style="thin"><color rgb="FFC5CEDC"/></top><bottom style="thin"><color rgb="FFC5CEDC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const sheetX=X+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+  const styles=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F4F9"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC5CEDC"/></left><right style="thin"><color rgb="FFC5CEDC"/></right><top style="thin"><color rgb="FFC5CEDC"/></top><bottom style="thin"><color rgb="FFC5CEDC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const E=new TextEncoder(),sn=xe(sheet||'Data').replace(/[\[\]:*?\/\\]/g,'').slice(0,31)||'Data';
   return zipStore([
     {n:'[Content_Types].xml',d:E.encode(X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
     {n:'_rels/.rels',d:E.encode(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
-    {n:'xl/workbook.xml',d:E.encode(X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sn}" sheetId="1" r:id="rId1"/></sheets></workbook>`)},
+    {n:'xl/workbook.xml',d:E.encode(X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sn}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${sn}'!$A$1:$${colL(n-1)}$${body.length+1}</definedName></definedNames></workbook>`)},
     {n:'xl/_rels/workbook.xml.rels',d:E.encode(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {n:'xl/styles.xml',d:E.encode(styles)},
     {n:'xl/worksheets/sheet1.xml',d:E.encode(sheetX)}]);
@@ -446,6 +463,7 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pop]');if(p){const[s,c]=p.dataset.pop.split('|');showPop(s,c);return}
   const kp=e.target.closest('[data-kpi]');if(kp){showPop(kp.dataset.kpi,'ALL');return}
   if(e.target.closest('#popX')||e.target===$('#pop')){closePop();return}
+  const rpb=e.target.closest('[data-rp]');if(rpb){openRp(rpb.dataset.rp,rpb.dataset.rf);return}
   const sg=e.target.closest('[data-sg]');if(sg){openSg(sg.dataset.sg);return}
   const tr=e.target.closest('tr.xr');if(tr){const nx=tr.nextElementSibling;
     if(nx&&nx.classList.contains('dt')){nx.remove();tr.firstElementChild.innerHTML='&#9656;'}
@@ -458,12 +476,12 @@ document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nav]');if(!n)return;const v=n.dataset.nav;
   const snap={view:S.view,st:S.st,cat:S.cat,acat:S.acat};
   if(['total','belum','sudah','ulang'].includes(v))S.st=v;
-  S.view={total:'list',belum:'list',sudah:'list',ulang:'ulang',part:'part',area:'area',smash:'smash',parsing:'parsing'}[v];
+  S.view={total:'list',belum:'list',sudah:'list',ulang:'ulang',part:'part',area:'area',smash:'smash',parsing:'parsing',report:'report'}[v];
   if(snap.view!==S.view||snap.st!==S.st){HIST.push(snap);if(HIST.length>30)HIST.shift()}
   render();
   if(S.view==='smash'||S.view==='parsing'){window.scrollTo({top:0,behavior:'smooth'});$(S.view==='smash'?'#smQ':'#prQ').focus({preventScroll:true})}else $('#v-'+S.view).scrollIntoView({behavior:'smooth',block:'start'});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sgm').classList.contains('hide'))closeSg();else closePop()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#rpm').classList.contains('hide'))closeRp();else if(!$('#sgm').classList.contains('hide'))closeSg();else closePop()}});
 $('#navBack').onclick=goBack;
 $('#popCsv').onclick=()=>POP&&dl(POP.rows,POP.name,POP.cols);
 $('#q').oninput=e=>{S.q=e.target.value;table()};
@@ -471,7 +489,10 @@ $('#csv').onclick=()=>dl(ROWS,`TID_${S.st}_${S.week.replace(/\s/g,'_')}.xlsx`,co
 
 
 // ---- SUGGEST (input manual TID belum dikunjungi, tersimpan di browser) ----
-let SGT='';
+let SGT='',SGM='sg';
+let RSN={};try{RSN=JSON.parse(localStorage.getItem('tidmon_alasan')||'{}')||{}}catch(e){RSN={}}
+const rsPersist=()=>{try{localStorage.setItem('tidmon_alasan',JSON.stringify(RSN));return true}catch(e){return false}};
+const rsHtml=t=>RSN[t]?`<span class="sgt">${esc(RSN[t].x)}</span>`:'<span class="sgadd">+ isi alasan</span>';
 // ---- penyimpanan akumulatif ER / Komplen dari upload Master ----
 const EVST=new Map();let EV_BASE={ER:[],SETOR:[],TARIK:[]};
 const evKeyed=(c,rows)=>{const n=new Map();return rows.map(r=>{const b=c+'|'+r[0]+'|'+r[5],i=n.get(b)||0;n.set(b,i+1);return [b+'|'+i,r]})};
@@ -492,25 +513,83 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#evRs'))return
   try{if(IDBOK)await IDB.clear(['ev'])}catch(err){}
   EVST.clear();applyStore();prep();S.month=defMonth();S.week=defWeek();render();evInfo()});
 function sgFind(t){for(const o of IDX.values())if(o.tid===t)return o;return null}
-function openSg(t){
-  SGT=t;const o=sgFind(t),s=SUGG[t];
-  $('#sgT').textContent='Suggest · TID '+t;
+function openSg(t,mode){
+  SGM=mode||'sg';const MP=SGM==='rs'?RSN:SUGG,LB=SGM==='rs'?'Alasan tidak ganti part':'Suggest';
+  SGT=t;const o=sgFind(t),s=MP[t];
+  $('#sgX').placeholder=SGM==='rs'?'Tulis alasan part tidak diganti pada kunjungan ini...':'Tulis suggest / rencana tindak lanjut untuk TID ini...';
+  $('#sgT').textContent=LB+' · TID '+t;
   $('#sgI').textContent=o?[o.lok||o.area,o.reg,o.zn?'Zona '+o.zn:'',o.dt?(o.cat==='ER'?'Message ':'Date ')+fmtD(o.dt):'',`Frek ${o.n} · Pending ${o.pend}`].filter(Boolean).join(' · '):'';
-  $('#sgX').value=s?s.x:'';$('#sgS').textContent=s?'Terakhir disimpan '+new Date(s.ts).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Belum ada suggest';
+  $('#sgX').value=s?s.x:'';$('#sgS').textContent=s?'Terakhir disimpan '+new Date(s.ts).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Belum ada isian';
   $('#sgD').style.display=s?'':'none';$('#sgm').classList.remove('hide');setTimeout(()=>$('#sgX').focus(),30);
 }
 const closeSg=()=>$('#sgm').classList.add('hide');
-function sgUpdateCells(t){document.querySelectorAll(`[data-sgc="${CSS.escape(t)}"]`).forEach(el=>el.innerHTML=sgHtml(t));document.querySelectorAll(`[data-sgd="${CSS.escape(t)}"]`).forEach(el=>el.innerHTML=sgDHtml(t))}
+function sgUpdateCells(t){document.querySelectorAll(`[data-rsc="${CSS.escape(t)}"]`).forEach(el=>el.innerHTML=rsHtml(t));document.querySelectorAll(`[data-sgc="${CSS.escape(t)}"]`).forEach(el=>el.innerHTML=sgHtml(t));document.querySelectorAll(`[data-sgd="${CSS.escape(t)}"]`).forEach(el=>el.innerHTML=sgDHtml(t))}
 function sgSave(del){
   const t=SGT,x=del?'':$('#sgX').value.trim();
-  if(x)SUGG[t]={x,ts:Date.now()};else delete SUGG[t];
-  const ok=sgPersist();sgUpdateCells(t);
-  $('#sgS').textContent=ok?(x?'Tersimpan ✓':'Suggest dihapus'):'Gagal menyimpan ke browser, hanya tersimpan sementara';
+  const MP=SGM==='rs'?RSN:SUGG;if(x)MP[t]={x,ts:Date.now()};else delete MP[t];
+  const ok=SGM==='rs'?rsPersist():sgPersist();sgUpdateCells(t);
+  $('#sgS').textContent=ok?(x?'Tersimpan ✓':'Isian dihapus'):'Gagal menyimpan ke browser, hanya tersimpan sementara';
   if(ok)setTimeout(closeSg,450);
 }
 $('#sgOk').onclick=()=>sgSave(false);$('#sgD').onclick=()=>sgSave(true);$('#sgC').onclick=closeSg;
 $('#sgm').addEventListener('mousedown',e=>{if(e.target===$('#sgm'))closeSg()});
 $('#sgX').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sgSave(false)}});
+
+// ---- REPORT (hasil kunjungan dari Total TID) ----
+const pmLast=t=>{const x=(VISALL.get(t)||[]).find(v=>/preventive|^pm\b/i.test(v.sv||''));return x?x.f:''};
+const NA='<span class="srcnote">-</span>';
+const RK=o=>o.tid+'|'+o.lf;
+const rget=o=>{const v=RSN[RK(o)];if(v)return v;const l=RSN[o.tid];return l&&l.x&&!l.tl?{as:l.x}:{}};
+const RPH={tl:'+ isi tindak lanjut',kt:'+ isi kategori',np:'+ isi nama part',as:'+ isi alasan'};
+const rtxt=(o,f)=>rget(o)[f]||'';
+const rcell=(o,f)=>{const v=rtxt(o,f);return `<div class="sgc" data-rp="${esc(RK(o))}" data-rf="${f}">${v?`<span class="sgt">${esc(v)}</span>`:`<span class="sgadd">${RPH[f]}</span>`}</div>`};
+const RCOLS=[
+ ['TID',o=>esc(o.tid)],
+ ['Lokasi',o=>dash(o.lok)],
+ ['PM Terakhir',o=>pmLast(o.tid)?fmtD(pmLast(o.tid)).slice(0,10):NA,0,o=>pmLast(o.tid)?fmtD(pmLast(o.tid)).slice(0,10):''],
+ ['Tindak Lanjut',o=>!o.vc?NA:o.lp.length?'Replace':rcell(o,'tl'),0,o=>!o.vc?'':o.lp.length?'Replace':rtxt(o,'tl')],
+ ['KATEGORI',o=>!o.vc?NA:o.lp.length?'Hardware':rcell(o,'kt'),0,o=>!o.vc?'':o.lp.length?'Hardware':rtxt(o,'kt')],
+ ['Nama Part',o=>!o.vc?NA:o.lp.length?`<div class="act" title="${esc(o.lp.map(x=>x[0]).join('; '))}">${partNames(o.lp)}</div>`:rcell(o,'np'),0,o=>!o.vc?'':o.lp.length?o.lp.map(x=>x[0]).join('; '):rtxt(o,'np')],
+ ['Tanggal Kunjungan',o=>o.vc?fmtD(o.lf):NA,0,o=>o.vc?fmtD(o.lf):''],
+ ['Alasan Tidak Ganti Part',o=>!o.vc||o.lp.length?NA:rcell(o,'as'),0,o=>!o.vc||o.lp.length?'':rtxt(o,'as')],
+ ['Action',o=>o.vc&&o.la?`<div class="actf">${esc(o.la)}</div>`:NA,0,o=>o.vc?o.la:'']
+];
+let RPR=[];
+function report(){
+  if(S.view!=='report')return;
+  seg('#sRM',[['ALL','Semua Bulan'],...MONTHS.map((m,i)=>[String(i+1),m])],S.month,'month');
+  seg('#sRc',CATS,S.rcat,'rcat');
+  seg('#sRw',[['Semua Week','Semua Week'],...WEEKS.map(w=>[w,w])],S.rwk,'rwk');
+  const L=calc(S.rcat,S.rwk,S.month).total;
+  L.sort((a,b)=>(!!b.vc-!!a.vc)||(b.lf||'').localeCompare(a.lf||'')||a.tid.localeCompare(b.tid));
+  RPR=L;const sd=L.filter(o=>o.vc).length;
+  $('#rpT').textContent=`${CN[S.rcat]} | ${S.rwk} | ${S.month==='ALL'?'Semua Bulan':MONTHS[S.month-1]}`;
+  $('#rpN').textContent=`${L.length} TID · ${sd} sudah dikunjungi · ${L.length-sd} belum`;
+  $('#rpTb').innerHTML='<tr>'+RCOLS.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>'+
+    (L.length?L.slice(0,2000).map(o=>'<tr>'+RCOLS.map(c=>`<td>${c[1](o)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${RCOLS.length}" class="empty">Tidak ada data</td></tr>`);
+}
+
+let RPK='';
+const rpF={tl:'#rpmTl',kt:'#rpmKt',np:'#rpmNp',as:'#rpmAs'};
+function openRp(key,f){
+  RPK=key;const o=RPR.find(x=>RK(x)===key),v=o?rget(o):{};
+  $('#rpmT').textContent='Isi data report · TID '+(o?o.tid:key.split('|')[0]);
+  $('#rpmI').textContent=o?[o.lok,'Kunjungan '+fmtD(o.lf),'Tidak ada part diganti'].filter(Boolean).join(' · '):'';
+  for(const k in rpF)$(rpF[k]).value=v[k]||'';
+  const s=RSN[key];$('#rpmS').textContent=s&&s.ts?'Terakhir disimpan '+new Date(s.ts).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Belum ada isian';
+  $('#rpmD').style.display=s?'':'none';$('#rpm').classList.remove('hide');setTimeout(()=>$(rpF[f]||'#rpmTl').focus(),30);
+}
+const closeRp=()=>$('#rpm').classList.add('hide');
+function rpSave(del){
+  const v={};for(const k in rpF)v[k]=$(rpF[k]).value.trim();
+  if(!del&&Object.values(v).some(Boolean))RSN[RPK]={...v,ts:Date.now()};else delete RSN[RPK];
+  const ok=rsPersist();$('#rpmS').textContent=ok?'Tersimpan ✓':'Gagal menyimpan ke browser, hanya tersimpan sementara';
+  report();if(ok)setTimeout(closeRp,450);
+}
+$('#rpmOk').onclick=()=>rpSave(false);$('#rpmD').onclick=()=>rpSave(true);$('#rpmC').onclick=closeRp;
+$('#rpm').addEventListener('mousedown',e=>{if(e.target===$('#rpm'))closeRp()});
+$('#rpm').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();rpSave(false)}});
+$('#rpX').onclick=()=>dl(RPR,`Report_${S.rcat}_${S.rwk.replace(/\s/g,'_')}.xlsx`,RCOLS);
 // ---- SMASH ----
 function smList(){
   if(SMI)return SMI;
@@ -838,5 +917,5 @@ function load(file){
 }
 const setToday=()=>{$('#today').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});};setToday();
 $('#rf').onclick=()=>{HIST.length=0;S.view='home';S.st='total';S.cat='ALL';S.acat='ER';S.month=defMonth();S.week=defWeek();S.q='';$('#q').value='';S.sm='';$('#smQ').value='';S.ps='';$('#prQ').value='';closePop();setToday();render();window.scrollTo({top:0,behavior:'smooth'})};
-SM_BASE=DATA.SMASH;LOC_BASE=DATA.LOC;EV_BASE={ER:DATA.ER,SETOR:DATA.SETOR,TARIK:DATA.TARIK};pBuild();prep();S.month=defMonth();S.week=defWeek();render();smInfo();prInfo();smLoadStore();
+SM_BASE=DATA.SMASH;LOC_BASE=DATA.LOC;EV_BASE={ER:DATA.ER,SETOR:DATA.SETOR,TARIK:DATA.TARIK};pBuild();prep();S.month=defMonth();S.week=defWeek();S.rwk=S.week;render();smInfo();prInfo();smLoadStore();
 </script></body></html>
