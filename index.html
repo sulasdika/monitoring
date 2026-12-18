@@ -131,6 +131,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
 .act{max-width:280px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35}
 .nav:disabled{opacity:.35;cursor:default}.nav:disabled:hover{background:none}
 .rk[data-ar]{cursor:pointer;padding:5px 7px;border-radius:8px}.rk[data-ar]:hover{background:#12203a}
+.cbm{position:absolute;left:0;right:0;top:100%;z-index:30;background:#0d1729;border:1px solid var(--bd);border-radius:10px;margin-top:2px;max-height:220px;overflow:auto;box-shadow:0 8px 24px #0008}.cbm div{padding:9px 12px;font-size:13px;color:var(--tx);cursor:pointer}.cbm div:hover{background:#1a2742}.cbw{position:relative}.cbw:after{content:'\25BE';position:absolute;right:12px;bottom:11px;color:var(--mu);pointer-events:none;font-size:12px}
 </style></head><body>
 <div id="up">
  <div class="upc">
@@ -251,8 +252,8 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
  </main>
 </section></div>
 <div id="rpm" class="pop hide" style="z-index:20"><div class="sgbox"><h3 id="rpmT"></h3><div class="srcnote" id="rpmI"></div>
-<label class="fl">Tindak Lanjut<input id="rpmTl" list="dlTl" autocomplete="off" placeholder="Contoh: SM (Soft Maintenance)"></label>
-<label class="fl">Kategori<input id="rpmKt" list="dlKt" autocomplete="off" placeholder="Pilih atau ketik kategori"></label>
+<label class="fl">Tindak Lanjut<input id="rpmTl" data-combo="dlTl" autocomplete="off" placeholder="Pilih atau ketik tindak lanjut"></label>
+<label class="fl">Kategori<input id="rpmKt" data-combo="dlKt" autocomplete="off" placeholder="Pilih atau ketik kategori"></label>
 <label class="fl">Nama Part<input id="rpmNp" autocomplete="off" placeholder="Part yang dicek / tidak diganti"></label>
 <label class="fl">Alasan Tidak Ganti Part<textarea id="rpmAs" rows="3" placeholder="Tulis alasan part tidak diganti..."></textarea></label>
 <datalist id="dlTl"><option value="SM (Soft Maintenance)"><option value="PM Cleaning all module"><option value="Pending"><option value="Replace"></datalist><datalist id="dlKt"><option value="Hardware"><option value="Software"><option value="Foreign object"><option value="Jaringan"><option value="Cassette"><option value="Anomali"><option value="Kondisi Uang"></datalist>
@@ -626,6 +627,7 @@ const rcell=(o,f)=>{const v=rtxt(o,f);return `<div class="sgc" data-rp="${esc(RK
 const RCOLS=[
  ['TID',o=>esc(o.tid)],
  ['Lokasi',o=>dash(o.lok)],
+ ['Jumlah',o=>o.n+'x',0,o=>o.n],
  ['PM Terakhir',o=>pmLast(o.tid)?fmtD(pmLast(o.tid)).slice(0,10):NA,0,o=>pmLast(o.tid)?fmtD(pmLast(o.tid)).slice(0,10):''],
  ['Tindak Lanjut',o=>!o.vc?NA:o.lp.length?'Replace':rcell(o,'tl'),0,o=>!o.vc?'':o.lp.length?'Replace':rtxt(o,'tl')],
  ['KATEGORI',o=>!o.vc?NA:o.lp.length?'Hardware':rcell(o,'kt'),0,o=>!o.vc?'':o.lp.length?'Hardware':rtxt(o,'kt')],
@@ -641,7 +643,7 @@ function report(){
   seg('#sRc',CATS,S.rcat,'rcat');
   seg('#sRw',[['Semua Week','Semua Week'],...WEEKS.map(w=>[w,w])],S.rwk,'rwk');
   const L=calc(S.rcat,S.rwk,S.month).total;
-  L.sort((a,b)=>(!!b.vc-!!a.vc)||(b.lf||'').localeCompare(a.lf||'')||a.tid.localeCompare(b.tid));
+  L.sort((a,b)=>(b.n-a.n)||(!!b.vc-!!a.vc)||(b.lf||'').localeCompare(a.lf||'')||a.tid.localeCompare(b.tid));
   RPR=L;const sd=L.filter(o=>o.vc).length;
   $('#rpT').textContent=`${CN[S.rcat]} | ${S.rwk} | ${S.month==='ALL'?'Semua Bulan':MONTHS[S.month-1]}`;
   $('#rpN').textContent=`${L.length} TID · ${sd} sudah kunjungan · ${L.length-sd} belum`;
@@ -1079,4 +1081,13 @@ function load(file){
 const setToday=()=>{$('#today').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});};setToday();
 $('#rf').onclick=()=>{HIST.length=0;S.view='home';S.st='total';S.cat='ALL';S.acat='ER';S.month=defMonth();S.week=defWeek();S.q='';$('#q').value='';S.sm='';$('#smQ').value='';S.ps='';$('#prQ').value='';closePop();setToday();render();window.scrollTo({top:0,behavior:'smooth'})};
 SM_BASE=DATA.SMASH;MSM_BASE=DATA.MSM||[];LOC_BASE=DATA.LOC;EV_BASE={ER:DATA.ER,SETOR:DATA.SETOR,TARIK:DATA.TARIK};pBuild();prep();S.month=defMonth();S.week=defWeek();S.rwk=S.week;render();smInfo();prInfo();smLoadStore();
+// dropdown pilihan yang tetap bisa diketik/diedit (menampilkan SEMUA pilihan walau kolom sudah terisi)
+document.querySelectorAll('input[data-combo]').forEach(inp=>{
+  const dl=document.getElementById(inp.dataset.combo),opts=[...dl.querySelectorAll('option')].map(o=>o.value),w=document.createElement('div');w.className='cbw';
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const m=document.createElement('div');m.className='cbm';m.style.display='none';w.appendChild(m);
+  m.innerHTML=opts.map(o=>`<div>${esc(o)}</div>`).join('');
+  const show=()=>{m.style.display='block'},hide=()=>{m.style.display='none'};
+  inp.addEventListener('focus',show);inp.addEventListener('click',show);inp.addEventListener('blur',()=>setTimeout(hide,150));
+  m.addEventListener('mousedown',e=>{const d=e.target.closest('div');if(!d)return;e.preventDefault();inp.value=d.textContent;inp.dispatchEvent(new Event('input',{bubbles:true}));hide()});
+});
 </script></body></html>
