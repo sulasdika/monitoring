@@ -157,6 +157,7 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
  <button class="nav" data-nav="smash"><i>&#9670;</i>Data Smash</button>
  <button class="nav" data-nav="parsing"><i>&#9776;</i>Parsing</button>
  <button class="nav" id="navUp"><i>&#8679;</i>Upload Data</button>
+ <button class="nav" id="navGh"><i>&#9729;</i>Sinkron GitHub <span id="ghDot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6b7a90;margin-left:6px"></span></button>
  <button class="nav" id="navBack" disabled><i>&#8592;</i>Kembali</button>
  <div class="cov"><div><span>Cakupan Kunjungan</span><b id="covp">0%</b></div><div class="track"><i id="covb" style="width:0"></i></div></div>
 </aside>
@@ -258,6 +259,11 @@ tr.pr{cursor:pointer}.inl{display:inline-block;height:8px;background:#7DD3C8;bor
 <label class="fl">Alasan Tidak Ganti Part<textarea id="rpmAs" rows="3" placeholder="Tulis alasan part tidak diganti..."></textarea></label>
 <datalist id="dlTl"><option value="SM (Soft Maintenance)"><option value="PM Cleaning all module"><option value="Pending"><option value="Replace"></datalist><datalist id="dlKt"><option value="Hardware"><option value="Software"><option value="Foreign object"><option value="Jaringan"><option value="Cassette"><option value="Anomali"><option value="Kondisi Uang"></datalist>
 <div class="sgf"><span class="srcnote" id="rpmS"></span><div><button class="pill" id="rpmD">Hapus</button><button class="pill" id="rpmC">Batal</button><button class="pill gold" id="rpmOk">Simpan</button></div></div></div></div>
+<div id="gh" class="pop hide" style="z-index:25"><div class="sgbox"><h3>Sinkron GitHub</h3><div class="srcnote">Data upload, isian Report dan Suggest disimpan di repo supaya PC dan HP sama. Mengambil data tidak butuh token; menyimpan butuh token.</div>
+<label class="fl">Repo (pemilik/nama)<input id="ghR" autocomplete="off" placeholder="sulasdika/monitoring"></label>
+<label class="fl">Token GitHub (Fine-grained, izin Contents: Read and write)<input id="ghT" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+<div class="msg" id="ghM"></div>
+<div class="sgf"><span class="srcnote" id="ghS"></span><span><button class="pill" id="ghTx">Hapus token</button><button class="pill" id="ghX">Tutup</button><button class="pill" id="ghPl">Ambil sekarang</button><button class="pill gold" id="ghPs">Simpan ke GitHub</button></span></div></div></div>
 <div id="sgm" class="pop hide" style="z-index:20"><div class="sgbox"><h3 id="sgT"></h3><div class="srcnote" id="sgI"></div><div id="sgE" class="sge"></div><div id="sgH" class="sgh"></div><textarea id="sgX" placeholder="Tulis suggest / rencana tindak lanjut untuk TID ini..."></textarea><div class="sgf"><span class="srcnote" id="sgS"></span><div><button class="pill" id="sgD">Hapus</button><button class="pill" id="sgC">Batal</button><button class="pill gold" id="sgOk">Simpan</button></div></div></div></div>
 <div id="toast" class="msg" style="display:none"></div>
 <div id="pop" class="pop hide"><div class="popc"><div class="poph"><h3 id="popT"></h3><div style="display:flex;gap:8px;align-items:center"><input id="popQ" type="search" placeholder="Search TID, region, area, lokasi..." autocomplete="off" style="width:260px;background:#0d1729;border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:9px 12px;font:inherit;font-size:13px"><button class="pill" id="popCsv">Unduh Excel</button><button class="pill gold" id="popX">Tutup &#10005;</button></div></div><div class="sc" id="popB"></div></div></div>
@@ -427,7 +433,7 @@ function parts(){
 const rowSt=o=>!o.vc?['a','Belum Kunjungan']:o.aft>=MIN_ULANG?['r','Pending Berulang']:o.aft>0?['a','Pending Lagi 1x']:['g','Sudah Kunjungan'];
 const COLS=[['TID',o=>!ED(o)?esc(o.tid):`<span class="tidl" data-sg="${esc(o.tid)}" title="Klik untuk isi suggest">${esc(o.tid)}</span>`],['Kategori',o=>o.cl||CN[o.cat]],['Region',o=>dash(o.reg)],['Area',o=>esc(o.area)],['Project',o=>dash(o.pj),0,o=>o.pj||''],['Lokasi',o=>dash(o.lok)],['Zona',o=>o.zn?esc(o.zn):'<span class="srcnote">-</span>',1],['Tanggal Message / Date',o=>(o.md||o.dt)?fmtD(o.md||o.dt):'<span class="srcnote">-</span>'],['Frek',o=>o.n,1],['Pending',o=>o.pend,1],['Kunjungan',o=>o.vc,1],['Kunjungan Terakhir',o=>(o.lf||o.hf)?fmtD(o.lf||o.hf):'<span class="srcnote">Belum ada di Data Smash</span>'],['Engineer Terakhir',o=>{const e=o.eng||o.he;return e?esc(e):'<span class="srcnote">-</span>'}],['Action (Kunjungan Terakhir)',o=>{const a=o.la||o.hla;return a?`<div class="act" title="${esc(a)}">${esc(a)}</div>`:'<span class="srcnote">-</span>'}],['Part Diganti (Kunjungan Terakhir)',o=>partNames(o.lp.length?o.lp:(o.hp||[]))],['Baby Part (Kunjungan Terakhir)',o=>babyNames(o.lb.length?o.lb:(o.hb||[]))],['Pending Setelah Kunjungan',o=>o.aft,1],['Status',o=>{const[c,t]=rowSt(o);return `<span class="st ${c}">${t}</span>`}]];
 let SUGG={};try{SUGG=JSON.parse(localStorage.getItem('tidmon_suggest')||'{}')||{}}catch(e){SUGG={}}
-const sgPersist=()=>{try{localStorage.setItem('tidmon_suggest',JSON.stringify(SUGG));return true}catch(e){return false}};
+const sgPersist=()=>{try{localStorage.setItem('tidmon_suggest',JSON.stringify(SUGG));ghDirty(['core']);return true}catch(e){return false}};
 const sgHtml=t=>SUGG[t]?`<span class="sgt">${esc(SUGG[t].x)}</span>`:'<span class="sgadd">+ isi suggest</span>';
 const ED=o=>!o.vc||o.aft>=MIN_ULANG;
 const SUGCOL=['Suggest',o=>!ED(o)?'<span class="srcnote">-</span>':`<div class="sgc" data-sg="${esc(o.tid)}" data-sgc="${esc(o.tid)}">${sgHtml(o.tid)}</div>`,0,o=>!ED(o)?'':((SUGG[o.tid]||{}).x||'')];
@@ -548,7 +554,7 @@ $('#tBack').onclick=()=>{if(HIST.length)goBack();else $('#rf').click()};
 // ---- SUGGEST (input manual TID belum kunjungan, tersimpan di browser) ----
 let SGT='',SGM='sg';
 let RSN={};try{RSN=JSON.parse(localStorage.getItem('tidmon_alasan')||'{}')||{}}catch(e){RSN={}}
-const rsPersist=()=>{try{localStorage.setItem('tidmon_alasan',JSON.stringify(RSN));return true}catch(e){return false}};
+const rsPersist=()=>{try{localStorage.setItem('tidmon_alasan',JSON.stringify(RSN));ghDirty(['core']);return true}catch(e){return false}};
 const rsHtml=t=>RSN[t]?`<span class="sgt">${esc(RSN[t].x)}</span>`:'<span class="sgadd">+ isi alasan</span>';
 // ---- penyimpanan akumulatif ER / Komplen dari upload Master ----
 const EVST=new Map();let EV_BASE={ER:[],SETOR:[],TARIK:[]};
@@ -1082,7 +1088,7 @@ function load(file){
 }
 const setToday=()=>{$('#today').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});};setToday();
 $('#rf').onclick=()=>{HIST.length=0;S.view='home';S.st='total';S.cat='ALL';S.acat='ER';S.month=defMonth();S.week=defWeek();S.q='';$('#q').value='';S.sm='';$('#smQ').value='';S.ps='';$('#prQ').value='';closePop();setToday();render();window.scrollTo({top:0,behavior:'smooth'})};
-zdata().then(()=>{mhInit();SM_BASE=DATA.SMASH;MSM_BASE=DATA.MSM||[];LOC_BASE=DATA.LOC;EV_BASE={ER:DATA.ER,SETOR:DATA.SETOR,TARIK:DATA.TARIK};pBuild();prep();S.month=defMonth();S.week=defWeek();S.rwk=S.week;render();smInfo();prInfo();smLoadStore();});
+zdata().then(()=>{mhInit();SM_BASE=DATA.SMASH;MSM_BASE=DATA.MSM||[];LOC_BASE=DATA.LOC;EV_BASE={ER:DATA.ER,SETOR:DATA.SETOR,TARIK:DATA.TARIK};pBuild();prep();S.month=defMonth();S.week=defWeek();S.rwk=S.week;render();smInfo();prInfo();smLoadStore().then(ghBoot,ghBoot);});
 // dropdown pilihan yang tetap bisa diketik/diedit (menampilkan SEMUA pilihan walau kolom sudah terisi)
 document.querySelectorAll('input[data-combo]').forEach(inp=>{
   const dl=document.getElementById(inp.dataset.combo),opts=[...dl.querySelectorAll('option')].map(o=>o.value),w=document.createElement('div');w.className='cbw';
@@ -1092,4 +1098,80 @@ document.querySelectorAll('input[data-combo]').forEach(inp=>{
   inp.addEventListener('focus',show);inp.addEventListener('click',show);inp.addEventListener('blur',()=>setTimeout(hide,150));
   m.addEventListener('mousedown',e=>{const d=e.target.closest('div');if(!d)return;e.preventDefault();inp.value=d.textContent;inp.dispatchEvent(new Event('input',{bubbles:true}));hide()});
 });
+
+// ===== SINKRON GITHUB: data upload, Suggest dan isian Report disimpan di repo agar PC dan HP sama =====
+const GH={repo:'sulasdika/monitoring',token:'',dirty:{},busy:false,tm:null,st:'off',msg:'Belum disinkronkan'};
+try{const c=JSON.parse(localStorage.getItem('tidmon_gh')||'{}');if(c.repo)GH.repo=c.repo;GH.token=c.token||'';GH.dirty=c.dirty||{}}catch(e){}
+const ghKeep=()=>{try{localStorage.setItem('tidmon_gh',JSON.stringify({repo:GH.repo,token:GH.token,dirty:GH.dirty}))}catch(e){}};
+const GP={core:'tidmon-core.json.gz',smash:'tidmon-smash.json.gz',parse:'tidmon-parse.json.gz',msm:'tidmon-msm.json.gz'},GPN=['core','smash','parse','msm'];
+const ghUrl=p=>`https://api.github.com/repos/${GH.repo}/contents/${p}`;
+const ghHd=a=>{const h={'Accept':a};if(GH.token)h.Authorization='Bearer '+GH.token;return h};
+const gzEnc=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const gzDec=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const toB64=u=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(new Blob([u]))});
+const ghErr=async r=>{let m='';try{m=(await r.json()).message||''}catch(e){}return new Error(r.status===401||r.status===403?'Token ditolak / tidak punya izin ('+r.status+')':r.status===404?'Repo tidak ditemukan atau token tidak punya akses (404)':'GitHub '+r.status+(m?': '+m:''))};
+function ghUi(msg,st){GH.msg=msg;if(st)GH.st=st;const dirty=Object.keys(GH.dirty).length,col={ok:'#34d399',busy:'#d6b27a',err:'#f87171',off:'#6b7a90'}[GH.st]||'#6b7a90';
+  const d=$('#ghDot');if(d){d.style.background=col;d.title=msg}const m=$('#ghM');if(m){m.textContent=msg;m.className='msg '+(GH.st==='err'?'e':GH.st==='ok'?'o':'')}
+  const s=$('#ghS');if(s)s.textContent=dirty?'Belum tersimpan ke GitHub: '+Object.keys(GH.dirty).join(', '):''}
+async function ghGet(part){const r=await fetch(ghUrl(GP[part]),{headers:ghHd('application/vnd.github.raw+json'),cache:'no-cache'});
+  if(r.status===404)return null;if(!r.ok)throw await ghErr(r);return JSON.parse(await gzDec(await r.arrayBuffer()))}
+async function ghSha(part){const r=await fetch(ghUrl(GP[part]),{headers:ghHd('application/vnd.github.object+json'),cache:'no-store'});
+  if(r.status===404)return null;if(!r.ok)throw await ghErr(r);return (await r.json()).sha||null}
+const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
+const GB={
+  core:()=>({loc:[...SLOC],meta:SMETA,pmeta:PMETA,ev:[...EVST.values()],sugg:SUGG,rsn:RSN,mh:lsJ('tidmon_mh',{})}),
+  smash:()=>({rows:[...STORE]}),parse:()=>({prs:[...PST.values()]}),msm:()=>({msm:[...MSTORE]})};
+const GN={core:()=>SLOC.size+EVST.size+Object.keys(SUGG).length+Object.keys(RSN).length+SMETA.length+PMETA.length,smash:()=>STORE.size,parse:()=>PST.size,msm:()=>MSTORE.size};
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+async function ghApply(part,o,lw){let ch=0;const put=(s,a)=>IDBOK&&a.length?IDB.put(s,a):0;
+  if(part==='core'){
+    const pl=[];(o.loc||[]).forEach(([w,l])=>{const e=SLOC.get(w);if(e&&(lw||jeq(e,l)))return;SLOC.set(w,l);pl.push({w,l});ch++});await put('loc',pl);
+    for(const [arr,rm,st] of [[SMETA,o.meta,'meta'],[PMETA,o.pmeta,'pmeta']]){const have=new Set(arr.map(m=>m.t)),add=(rm||[]).filter(m=>!have.has(m.t));add.forEach(m=>arr.push(m));arr.sort((a,b)=>a.t-b.t);await put(st,add);ch+=add.length}
+    const pe=[];(o.ev||[]).forEach(x=>{const e=EVST.get(x.k);if(e&&(lw||jeq(e.r,x.r)))return;EVST.set(x.k,x);pe.push(x);ch++});await put('ev',pe);
+    let ds=0,dr=0;for(const t in (o.sugg||{})){const a=SUGG[t],b=o.sugg[t];if(!a||(b.ts||0)>(a.ts||0)){SUGG[t]=b;ds++}}
+    for(const t in (o.rsn||{})){const a=RSN[t],b=o.rsn[t];if(!a||(b.ts||0)>(a.ts||0)){RSN[t]=b;dr++}}
+    try{if(ds)localStorage.setItem('tidmon_suggest',JSON.stringify(SUGG));if(dr)localStorage.setItem('tidmon_alasan',JSON.stringify(RSN))}catch(e){}ch+=ds+dr;
+    {const lm=lsJ('tidmon_mh',{});let mc=0;for(const c in (o.mh||{}))if(!lm[c]){lm[c]=o.mh[c];MH[c]=o.mh[c];mc++}if(mc){try{localStorage.setItem('tidmon_mh',JSON.stringify(lm))}catch(e){}ch++}}
+  }else if(part==='smash'){
+    const base=new Map();(SM_BASE||[]).forEach(r=>base.set(smKey(r),r));const pr=[];
+    for(const [k,r] of (o.rows||[])){const e=STORE.get(k);if(e?(lw||jeq(e,r)):jeq(base.get(k),r))continue;STORE.set(k,r);pr.push({k,r,u:''});ch++}await put('rows',pr);
+  }else if(part==='parse'){
+    const pr=[];for(const x of (o.prs||[])){if(PST.has(x.k))continue;PST.set(x.k,x);pr.push(x);ch++}await put('prs',pr);
+  }else if(part==='msm'){
+    const base=new Map();(MSM_BASE||[]).forEach(r=>base.set(r[0],r));const pr=[];
+    for(const [k,r] of (o.msm||[])){const e=MSTORE.get(k);if(e?(lw||jeq(e,r)):jeq(base.get(k),r))continue;MSTORE.set(k,r);pr.push({k,r});ch++}await put('msm',pr);MSC=null}
+  return ch}
+function ghRefresh(first){MSC=null;applyStore();pBuild();prep();if(first){S.month=defMonth();S.week=defWeek();S.rwk=S.week}render();smInfo();prInfo();evInfo()}
+async function ghPull(parts,first){let any=0;const nt=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  for(const p of parts){ghUi('Mengambil '+p+' dari GitHub ...','busy');const o=await ghGet(p);
+    if(!o){if(GN[p]())GH.dirty[p]=1;continue}
+    const n=await ghApply(p,o,!!GH.dirty[p]);if(n){any++;if(p!=='msm')ghRefresh(first&&any===1)}}
+  if(any)ghRefresh(false);ghKeep();return any}
+async function ghPush(auto){
+  if(!GH.token){ghUi('Isi token GitHub dulu untuk menyimpan','err');if(!auto)ghOpen();return}
+  if(GH.busy)return;GH.busy=true;clearTimeout(GH.tm);
+  try{const ps=GPN.filter(p=>GH.dirty[p]);if(!ps.length&&!auto)GPN.forEach(p=>{if(GN[p]())ps.push(p)});
+    if(!ps.length){ghUi('Tidak ada perubahan yang perlu disimpan','ok');return}
+    await ghPull(ps,false);const done=[];
+    for(const p of ps){if(!GN[p]())continue;ghUi('Menyimpan '+p+' ke GitHub ...','busy');
+      const body=await toB64(await gzEnc(JSON.stringify(GB[p]())));
+      for(let t=0;t<2;t++){const sha=await ghSha(p),r=await fetch(ghUrl(GP[p]),{method:'PUT',headers:Object.assign(ghHd('application/vnd.github+json'),{'Content-Type':'application/json'}),body:JSON.stringify({message:'tidmon sync '+p+' '+new Date().toISOString(),content:body,sha:sha||undefined})});
+        if(r.ok){delete GH.dirty[p];done.push(p);break}if(t||(r.status!==409&&r.status!==422))throw await ghErr(r)}
+      ghKeep()}
+    ghKeep();ghUi('Tersimpan ke GitHub ('+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'): '+done.join(', '),'ok')}
+  catch(e){ghUi('Gagal menyimpan: '+e.message,'err')}finally{GH.busy=false}}
+function ghDirty(ps){ps.forEach(p=>GH.dirty[p]=1);ghKeep();ghUi(GH.msg,GH.st);clearTimeout(GH.tm);if(GH.token)GH.tm=setTimeout(()=>ghPush(true),15000)}
+async function ghBoot(){if(typeof DecompressionStream==='undefined'||!navigator.onLine){ghUi('Offline: memakai data di perangkat ini','off');return}
+  try{GH.busy=true;const n=await ghPull(GPN,true);ghUi(n?'Data dari GitHub sudah digabung ('+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+')':'Data sudah sama dengan GitHub','ok')}
+  catch(e){ghUi('Gagal mengambil dari GitHub: '+e.message,'err')}finally{GH.busy=false}
+  if(GH.token&&Object.keys(GH.dirty).length)GH.tm=setTimeout(()=>ghPush(true),3000)}
+function ghOpen(){$('#ghR').value=GH.repo;$('#ghT').value=GH.token;ghUi(GH.msg,GH.st);$('#gh').classList.remove('hide')}
+const ghRead=()=>{GH.repo=($('#ghR').value.trim()||GH.repo).replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');GH.token=$('#ghT').value.trim();ghKeep()};
+$('#navGh').onclick=ghOpen;$('#ghX').onclick=()=>$('#gh').classList.add('hide');$('#gh').addEventListener('mousedown',e=>{if(e.target===$('#gh'))$('#gh').classList.add('hide')});
+$('#ghPl').onclick=async()=>{ghRead();if(GH.busy)return;GH.busy=true;try{const n=await ghPull(GPN,false);ghUi(n?'Data baru dari GitHub sudah digabung':'Data sudah sama dengan GitHub','ok')}catch(e){ghUi('Gagal mengambil: '+e.message,'err')}finally{GH.busy=false}};
+$('#ghPs').onclick=()=>{ghRead();ghPush(false)};
+$('#ghTx').onclick=()=>{$('#ghT').value='';GH.token='';ghKeep();ghUi('Token dihapus dari perangkat ini','off')};
+{const w=(f,ps)=>async function(...a){const r=await f.apply(this,a);ghDirty(ps);return r};
+ smMerge=w(smMerge,['smash','core']);evMerge=w(evMerge,['core']);prMerge=w(prMerge,['parse','core']);msMerge=w(msMerge,['msm'])}
+ghUi(GH.msg,'off');
 </script></body></html>
